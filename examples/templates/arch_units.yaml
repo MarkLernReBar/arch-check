@@ -1,0 +1,50 @@
+schema_version: 1
+enforcement: block
+
+# Each tier lists the tiers it may import. `models` is a leaf: only domain code
+# (and anything explicitly allowed) may read it. `service` sits above domain and
+# is deliberately forbidden from touching models or the control plane directly,
+# which is exactly the boundary the AST checker enforces.
+tiers:
+  models:
+    description: Persistence and value models. Depend on nothing but other models.
+    allowed_import_tiers: [models]
+  domain:
+    description: Pure domain logic. The only layer that reads models directly.
+    allowed_import_tiers: [domain, models]
+  service:
+    description: Orchestration across domain calls; must not import models or the control plane.
+    allowed_import_tiers: [service, domain]
+  control_plane:
+    description: Policy and request control. May read models when evaluating policy.
+    allowed_import_tiers: [control_plane, service, domain, models]
+  api:
+    description: Transport edge. Delegates to services and the control plane.
+    allowed_import_tiers: [api, control_plane, service, domain, models]
+
+units:
+  billing:
+    tier: service
+    paths:
+      - "app/services/billing/**"
+      - "app/services/billing.py"
+  orders:
+    tier: domain
+    paths:
+      - "app/domain/orders/**"
+  gateway:
+    tier: control_plane
+    paths:
+      - "app/control_plane/gateway/**"
+  models:
+    tier: models
+    paths:
+      - "app/models/**"
+  api:
+    tier: api
+    paths:
+      - "app/api/**"
+
+# Named, reviewable exceptions to the tier rules. Keep entries narrow and add a
+# comment saying why; an empty mapping is the healthy default.
+allowlists: {}

@@ -1,0 +1,77 @@
+schema_version: 1
+title: Sample billing platform
+summary: A three-unit sample used by the arch-check demo. The YAML on disk is the source of truth; the HTML diagram is a projection of this file plus live repository metrics.
+
+views:
+  - id: system
+    label: "1 - System"
+    sections:
+      - id: layers
+        title: Tiered layers
+        subtitle: api -> control_plane -> service -> domain -> models
+        units:
+          - id: unit.api
+            title: api
+            tier: api
+            status: built
+            subtitle: HTTP edge
+            detail: Translates requests into service calls.
+            why: Keeps transport concerns out of the tier logic.
+          - id: unit.billing
+            title: billing
+            tier: service
+            status: partial
+            subtitle: Service orchestration
+            detail: Coordinates domain calls for invoice writes.
+            why: A service must not read models or the control plane directly.
+          - id: unit.orders
+            title: orders
+            tier: domain
+            status: ok
+            subtitle: Domain logic
+            detail: Owns order pricing and invoice state transitions.
+          - id: unit.gateway
+            title: gateway
+            tier: control_plane
+            status: partial
+            subtitle: Policy control
+            detail: Evaluates write policy before a service mutates state.
+          - id: unit.models
+            title: models
+            tier: models
+            status: ok
+            subtitle: Persistence models
+            detail: Invoice and order records shared by the domain layer.
+
+gaps:
+  - id: gap.gateway_policy
+    title: Gateway policy enforcement
+    status: missing
+    problem: Write policy is checked in the API layer instead of the control plane.
+    fix: Move the check into app/control_plane/gateway/policy.py and call it from services.
+    evidence:
+      - path: app/control_plane/gateway/policy.py
+
+work_items:
+  - id: wi.billing_via_domain
+    title: Route billing reads through the orders domain
+    status: partial
+    evidence:
+      - path: app/services/billing/handler.py
+  - id: wi.orders_tested
+    title: Cover order pricing with a unit test
+    status: built
+    evidence:
+      - test: tests/test_pricing.py
+        name: test_pricing_uses_invoice_model
+
+claims:
+  - id: claim.orders_pricing_tested
+    statement: Order pricing has a unit test that exercises the invoice model.
+    evidence:
+      - test: tests/test_pricing.py
+        name: test_pricing_uses_invoice_model
+  - id: claim.models_owned_by_domain
+    statement: Invoice models exist and are read only through the orders domain.
+    evidence:
+      - path: app/models/invoice.py

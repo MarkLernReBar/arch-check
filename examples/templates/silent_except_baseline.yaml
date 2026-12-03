@@ -1,0 +1,9 @@
+schema_version: 1
+purpose: >-
+  Per-file count ratchet for silent exception handlers (a bare `except:` or a
+  swallowed body). New silent handlers are blocked; this baseline should only
+  shrink. Line numbers are informational only.
+enforcement: block
+scan_roots:
+  - app
+files: {}

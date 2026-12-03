@@ -1,0 +1,9 @@
+schema_version: 1
+purpose: >-
+  Grandfathering baseline for architecture-claim evidence. `baselined_claims`
+  lists claim ids whose evidence cannot be verified yet; the list should only
+  shrink. `enforcement` is the escalation switch: `warn` reports findings
+  without failing the command, `block` makes them fail. Start in warn while the
+  gate proves false-positive-free, then flip to block.
+enforcement: block
+baselined_claims: []
