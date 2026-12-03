@@ -21,6 +21,13 @@ independent checks plus one projection, all from files you keep in the repo:
   single self-contained interactive HTML file. `--check` asserts the committed
   file is the *exact* projection and prints a diff when it is not.
 
+
+## Demo Video
+
+[![Watch arch-check demo](assets/demo-poster.png)](assets/demo.mp4)
+
+*[Watch the 18-second demo video (MP4)](assets/demo.mp4)*
+
 ## The problem
 
 In a fast-moving or AI-assisted repository, the architecture document and the
