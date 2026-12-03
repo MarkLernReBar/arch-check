@@ -13,13 +13,16 @@ authors = [{ name = "Mark Lerner" }]
 dependencies = ["pyyaml>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6.0"]
+dev = ["pytest>=8.0", "ruff>=0.6.0", "mypy>=1.10"]
 
 [project.scripts]
 arch-check = "arch_check.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+arch_check = ["py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

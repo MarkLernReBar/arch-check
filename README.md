@@ -35,11 +35,22 @@ the description executable: tier rules become an import check, prose claims
 become paths and tests that must resolve, and the diagram becomes a build output
 that fails when it disagrees with its source.
 
+```mermaid
+flowchart LR
+  U[arch_units.yaml] --> B[boundaries: AST import check]
+  N[north_star.yaml] --> C[claims: path + test verification]
+  N --> D[diagram: HTML projection --check]
+  S[Python files] --> B
+  S --> SE[silent-except: AST ratchet]
+  BL[Baselines] --> C
+  BL --> SE
+```
+
 ## Install
 
 ```sh
-python -m pip install -e .
-# with dev tooling
+pip install "git+https://github.com/MarkLernReBar/arch-check.git"
+# or, from a checkout with dev tooling:
 python -m pip install -e ".[dev]"
 ```
 
